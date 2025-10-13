@@ -127,7 +127,7 @@ export default async function HomePage() {
         </div>
         <h2 className="text-4xl font-bold text-white bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">Moborthok</h2>
         <p className="text-xl text-gray-400 italic leading-relaxed hover:text-gray-300 transition-colors duration-300">
-          "A lazy dreamer wandering through the infinite scroll — finding meaning in memes, code, and caffeine."
+          "A dreamer wandering through the infinite scroll — finding meaning in memes, code, and caffeine."
         </p>
       </section>
 

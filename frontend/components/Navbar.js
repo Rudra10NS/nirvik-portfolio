@@ -25,7 +25,7 @@ export default function Navbar() {
           {/* Right Corner Text */}
           <div className="text-right">
             <div className="text-sm text-gray-400 font-light italic">
-              A lazy learner
+              Learner • Artist • Dreamer
             </div>
           </div>
         </div>
