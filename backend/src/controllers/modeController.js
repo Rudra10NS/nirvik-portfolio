@@ -1,26 +1,61 @@
 import Mode from '../models/Mode.js';
 
-export async function getMode(req, res) {
+// Get current mode
+export const getMode = async (req, res) => {
   try {
-    const mode = await Mode.findOne().sort({ updatedAt: -1 });
-    return res.json(mode || { status: 'Idle', updatedAt: new Date() });
+    const latestMode = await Mode.findOne().sort({ createdAt: -1 });
+    
+    if (!latestMode) {
+      // Create default mode if none exists
+      const defaultMode = new Mode({ 
+        status: 'Idle',
+        message: 'Currently available for discussions'
+      });
+      await defaultMode.save();
+      return res.json({ 
+        status: 'Idle',
+        message: 'Currently available for discussions'
+      });
+    }
+    
+    res.json({ 
+      status: latestMode.status,
+      message: latestMode.message,
+      updatedAt: latestMode.updatedAt 
+    });
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to fetch mode' });
+    console.error('Error fetching mode:', error);
+    res.status(500).json({ error: 'Failed to fetch mode' });
   }
-}
+};
 
-export async function setMode(req, res) {
+// Set new mode
+export const setMode = async (req, res) => {
   try {
-    const { status } = req.body;
-    const allowed = ['Working', 'Project', 'Hibernation', 'Idle'];
-    if (!allowed.includes(status)) {
+    const { status, message } = req.body;
+    
+    const validStatuses = [
+      'Open to Work', 'Working', 'Project', 'Hibernation', 
+      'Learning', 'Creative', 'Available', 'Busy', 
+      'Focus Mode', 'Idle'
+    ];
+    
+    if (!validStatuses.includes(status)) {
       return res.status(400).json({ error: 'Invalid status' });
     }
-    const updated = await Mode.create({ status, updatedAt: new Date() });
-    return res.status(201).json(updated);
+
+    // Create new mode entry
+    const newMode = new Mode({ status, message });
+    await newMode.save();
+    
+    res.json({ 
+      success: true, 
+      status: newMode.status,
+      message: newMode.message,
+      updatedAt: newMode.updatedAt 
+    });
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to set mode' });
+    console.error('Error updating mode:', error);
+    res.status(500).json({ error: 'Failed to update mode' });
   }
-}
-
-
+};

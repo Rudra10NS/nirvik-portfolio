@@ -1,12 +1,23 @@
 async function fetchMode() {
   const base = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
   try {
-    const res = await fetch(`${base}/api/mode`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Failed to fetch');
-    return res.json();
+    const res = await fetch(`${base}/api/mode`, { 
+      cache: 'no-store'
+    });
+    
+    if (!res.ok) {
+      console.log('API response not OK:', res.status);
+      throw new Error('Failed to fetch mode');
+    }
+    
+    const data = await res.json();
+    console.log('Fetched mode data:', data); // Debug log
+    return data;
+    
   } catch (error) {
     console.log('Error fetching mode:', error);
-    return { status: 'Available' };
+    // Return Idle instead of Available
+    return { status: 'Idle', message: '' };
   }
 }
 
@@ -51,13 +62,51 @@ export default async function HomePage() {
             I blend technical expertise with creative problem-solving to design meaningful user experiences.
           </p>
 
-          {/* Status Badge */}
-          <div className="inline-flex items-center gap-3 px-4 py-3 bg-gray-800/30 rounded-xl border border-gray-600 backdrop-blur-sm hover:bg-gray-800/40 transition-all duration-300 group">
-            <div className={`w-3 h-3 rounded-full ${mode?.status === 'Available' ? 'bg-green-400 animate-pulse shadow-lg shadow-green-400/25' : 'bg-yellow-400 shadow-lg shadow-yellow-400/25'}`}></div>
-            <span className="text-gray-300 group-hover:text-gray-200 transition-colors">
-              Status: <span className="font-semibold text-teal-400">{mode?.status || 'Idle'}</span>
+        {/* Status Badge with Dynamic Colors */}
+        <div className={`inline-flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-sm hover:bg-gray-800/40 transition-all duration-300 group ${
+          mode?.status === 'Open to Work' ? 'bg-green-500/10 border-green-500/30' :
+          mode?.status === 'Working' ? 'bg-blue-500/10 border-blue-500/30' :
+          mode?.status === 'Project' ? 'bg-purple-500/10 border-purple-500/30' :
+          mode?.status === 'Hibernation' ? 'bg-yellow-500/10 border-yellow-500/30' :
+          mode?.status === 'Learning' ? 'bg-orange-500/10 border-orange-500/30' :
+          mode?.status === 'Creative' ? 'bg-pink-500/10 border-pink-500/30' :
+          mode?.status === 'Available' ? 'bg-emerald-500/10 border-emerald-500/30' :
+          mode?.status === 'Busy' ? 'bg-red-500/10 border-red-500/30' :
+          mode?.status === 'Focus Mode' ? 'bg-indigo-500/10 border-indigo-500/30' :
+          'bg-gray-500/10 border-gray-500/30'
+        }`}>
+          <div className={`w-3 h-3 rounded-full animate-pulse shadow-lg ${
+            mode?.status === 'Open to Work' ? 'bg-green-400 shadow-green-400/25' :
+            mode?.status === 'Working' ? 'bg-blue-400 shadow-blue-400/25' :
+            mode?.status === 'Project' ? 'bg-purple-400 shadow-purple-400/25' :
+            mode?.status === 'Hibernation' ? 'bg-yellow-400 shadow-yellow-400/25' :
+            mode?.status === 'Learning' ? 'bg-orange-400 shadow-orange-400/25' :
+            mode?.status === 'Creative' ? 'bg-pink-400 shadow-pink-400/25' :
+            mode?.status === 'Available' ? 'bg-emerald-400 shadow-emerald-400/25' :
+            mode?.status === 'Busy' ? 'bg-red-400 shadow-red-400/25' :
+            mode?.status === 'Focus Mode' ? 'bg-indigo-400 shadow-indigo-400/25' :
+            'bg-gray-400 shadow-gray-400/25'
+          }`}></div>
+          <span className="text-gray-300 group-hover:text-gray-200 transition-colors">
+            Status: <span className={`font-semibold ${
+              mode?.status === 'Open to Work' ? 'text-green-400' :
+              mode?.status === 'Working' ? 'text-blue-400' :
+              mode?.status === 'Project' ? 'text-purple-400' :
+              mode?.status === 'Hibernation' ? 'text-yellow-400' :
+              mode?.status === 'Learning' ? 'text-orange-400' :
+              mode?.status === 'Creative' ? 'text-pink-400' :
+              mode?.status === 'Available' ? 'text-emerald-400' :
+              mode?.status === 'Busy' ? 'text-red-400' :
+              mode?.status === 'Focus Mode' ? 'text-indigo-400' :
+              'text-teal-400'
+            }`}>
+              {mode?.status || 'Idle'}
             </span>
-          </div>
+            {mode?.message && (
+              <span className="text-sm text-gray-400 ml-2">• {mode.message}</span>
+            )}
+          </span>
+        </div>
 
           {/* === RESTRUCTURED NAVIGATION BUTTONS === */}
           <div className="pt-6 space-y-4">

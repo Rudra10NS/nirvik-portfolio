@@ -4,9 +4,24 @@ const modeSchema = new mongoose.Schema(
   {
     status: {
       type: String,
-      enum: ['Working', 'Project', 'Hibernation', 'Idle'],
+      enum: [
+        'Open to Work', 
+        'Working', 
+        'Project', 
+        'Hibernation', 
+        'Learning',
+        'Creative',
+        'Available',
+        'Busy',
+        'Focus Mode',
+        'Idle'
+      ],
       default: 'Idle',
       required: true,
+    },
+    message: {
+      type: String,
+      default: '',
     },
     updatedAt: { type: Date, default: Date.now },
   },
@@ -15,5 +30,3 @@ const modeSchema = new mongoose.Schema(
 
 const Mode = mongoose.models.Mode || mongoose.model('Mode', modeSchema);
 export default Mode;
-
-
